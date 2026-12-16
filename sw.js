@@ -1,5 +1,5 @@
 // Cache para funcionar offline. Aumente a versão a cada atualização do app.
-const CACHE = 'glowup2027-v8';
+const CACHE = 'glowup2027-v9';
 const FILES = ['./', 'index.html', 'css/styles.css', 'icon.svg', 'manifest.webmanifest',
   'js/ui.js', 'js/store.js', 'js/logic.js', 'js/actions.js', 'js/charts.js', 'js/health.js', 'js/career.js', 'js/mandarin.js', 'js/gamification.js', 'js/app.js',
   'js/pages/week.js', 'js/pages/dashboard.js', 'js/pages/vision.js', 'js/pages/goals.js', 'js/pages/habits.js', 'js/pages/agenda.js', 'js/pages/more.js',

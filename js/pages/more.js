@@ -33,6 +33,8 @@
             <div class="card-head"><h3>Aparência</h3></div>
             <div class="theme-switch" role="radiogroup" aria-label="Tema">${[['auto', 'auto', 'Automático'], ['light', 'sun', 'Claro'], ['dark', 'moon', 'Escuro']].map(([v, ic, l]) => `<button role="radio" aria-checked="${(s.settings.theme || 'auto') === v}" class="${(s.settings.theme || 'auto') === v ? 'active' : ''}" data-theme-set="${v}">${icon(ic)}${l}</button>`).join('')}</div>
             <p class="tiny muted" style="margin-top:8px">Automático segue a configuração do seu celular ou computador.</p>
+            <div class="small" style="font-weight:600;margin-top:14px">Paleta de cores</div>
+            <div class="palette-grid" role="radiogroup" aria-label="Paleta de cores">${App.PALETTES.map(([id, label, a, b]) => `<button role="radio" aria-checked="${(s.settings.palette || 'rosa') === id}" class="${(s.settings.palette || 'rosa') === id ? 'active' : ''}" data-palette-set="${id}"><span class="sw"><i style="background:${a}"></i><i style="background:${b}"></i></span>${label}</button>`).join('')}</div>
           </section>
           <section class="card">
             <div class="card-head"><h3>Perfil e preferências</h3><button class="btn ghost sm" data-act="profile">${icon('edit')}Editar</button></div>
@@ -74,6 +76,8 @@
       root.onclick = async e => {
         const th = e.target.closest('[data-theme-set]');
         if (th) return App.setTheme(th.dataset.themeSet);
+        const pl = e.target.closest('[data-palette-set]');
+        if (pl) { App.setPalette(pl.dataset.paletteSet); return toast('Paleta aplicada.', 'ok'); }
         const b = e.target.closest('[data-act]');
         if (!b) return;
         const act = b.dataset.act;

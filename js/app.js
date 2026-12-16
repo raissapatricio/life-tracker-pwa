@@ -143,10 +143,12 @@
   function applyTheme() {
     const mode = (Store.state && Store.state.settings.theme) || localStorage.getItem('glowup-theme') || 'auto';
     const dark = mode === 'dark' || (mode === 'auto' && darkMQ.matches);
+    const palette = (Store.state && Store.state.settings.palette) || localStorage.getItem('glowup-palette') || 'rosa';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.palette = palette;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#171112' : '#faf6f1';
-    try { localStorage.setItem('glowup-theme', mode); } catch { /* sem localStorage: segue só com o estado */ }
+    if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--cream').trim() || (dark ? '#171112' : '#faf6f1');
+    try { localStorage.setItem('glowup-theme', mode); localStorage.setItem('glowup-palette', palette); } catch { /* sem localStorage: segue só com o estado */ }
   }
   darkMQ.addEventListener && darkMQ.addEventListener('change', () => { applyTheme(); if (Store.state && Store.state.onboarded) render(true); });
 
@@ -157,6 +159,15 @@
       applyTheme();
       render(true);
     },
+    setPalette(p) {
+      Store.update(s => { s.settings.palette = p; });
+      applyTheme();
+      render(true);
+    },
+    PALETTES: [
+      ['rosa', 'Rosa queimado', '#c48b8b', '#7b2d3b'], ['lavanda', 'Lavanda', '#a593c9', '#5b3a8a'], ['salvia', 'Sálvia', '#93ad98', '#3f5e48'],
+      ['oceano', 'Oceano', '#8fb0c9', '#234e70'], ['terracota', 'Terracota', '#d39a7c', '#8a3f22'], ['neutro', 'Neutro', '#a8a29c', '#3a3632'],
+    ],
     async boot() {
       document.getElementById('app').innerHTML = `<div class="loading"><div><div class="logo">·</div><div class="small muted">carregando sua jornada…</div></div></div>`;
       try {

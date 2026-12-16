@@ -16,7 +16,7 @@
       lastOpen: null,
       onboarded: false,
       profile: { name: '', phrase: 'Pequenos passos, todos os dias, constroem o ano que eu quero.' },
-      settings: { focusAreas: [], maxHabitsHint: 6, dailyHoursLimit: 9, theme: 'auto', appName: '', year: null },
+      settings: { focusAreas: [], maxHabitsHint: 6, dailyHoursLimit: 9, theme: 'auto', palette: 'rosa', appName: '', year: null },
       goals: [],
       quarters: { 1: {}, 2: {}, 3: {}, 4: {} },
       monthFocus: {},   // 'YYYY-MM' -> { goalIds: [], note: '' }

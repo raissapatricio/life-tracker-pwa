@@ -12,6 +12,7 @@
       var t = localStorage.getItem('glowup-theme') || 'auto';
       var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.palette = localStorage.getItem('glowup-palette') || 'rosa';
     })();
   </script>
   <link rel="manifest" href="manifest.webmanifest">

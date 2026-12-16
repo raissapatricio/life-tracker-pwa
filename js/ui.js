@@ -84,7 +84,7 @@
   function ring(pct, size = 120, label = '', sub = '') {
     const r = size / 2 - 9, c = 2 * Math.PI * r, off = c * (1 - clamp(pct, 0, 100) / 100);
     return `<div class="ring" style="width:${size}px;height:${size}px">
-      <svg width="${size}" height="${size}"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#c48b8b"/><stop offset="1" stop-color="#7b2d3b"/></linearGradient></defs>
+      <svg width="${size}" height="${size}"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--rose)"/><stop offset="1" style="stop-color:var(--wine)"/></linearGradient></defs>
       <circle class="ring-track" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="9"/>
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>
       <div class="ring-label"><div><b>${label}</b><span class="tiny muted">${sub}</span></div></div></div>`;
