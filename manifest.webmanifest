@@ -1,0 +1,10 @@
+{
+  "name": "Life Tracker",
+  "short_name": "Life Tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf6f1",
+  "theme_color": "#faf6f1",
+  "lang": "pt-BR",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
