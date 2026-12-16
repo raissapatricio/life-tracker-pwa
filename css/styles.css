@@ -567,3 +567,5 @@ textarea.input { min-height: 84px; resize: vertical; }
 .chart .c-last, .chart .c-ref-label { paint-order: stroke; stroke: var(--white); stroke-width: 4px; stroke-linejoin: round; }
 .chart .c-bar.neg { fill: var(--chart-ref); }
 .chart .c-zero { stroke: var(--nude-2); stroke-width: 1.4; }
+.notice svg { width: 18px; height: 18px; flex-shrink: 0; }
+.home-top .tag { flex-shrink: 0; }

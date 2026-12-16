@@ -20,6 +20,10 @@ Aplicativo web pessoal (PWA) para organizar metas, hábitos, agenda, saúde, est
 - Saúde: alimentação, hidratação, medidas e atividade física
 - Desenvolvimento profissional e trilhas de estudo
 - Finanças: entradas, despesas e metas de economia
+- Idiomas com repetição espaçada (cartões, tons e gramática)
+- Níveis, conquistas e histórico de consistência
+- Modo para dias de pouca energia
+- Retrospectivas mensais e anuais
 
 ## Executar localmente
 

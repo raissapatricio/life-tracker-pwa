@@ -14,6 +14,7 @@
     yearStart() { return `${L.year()}-01-01`; },
     yearEnd() { return `${L.year()}-12-31`; },
     // ---------- hábitos ----------
+    isResetDay(k) { return !!(S().reset && S().reset.days[k]); },
     isScheduled(h, k) {
       if (k < (h.startDate || h.createdAt.slice(0, 10))) return false;
       return (h.days || [0, 1, 2, 3, 4, 5, 6]).includes(D.weekday(k));
@@ -29,7 +30,7 @@
       if (!L.habitStatus(h.id, k)) k = D.add(k, -1);
       while (guard++ < 800) {
         if (k < (h.startDate || h.createdAt.slice(0, 10))) break;
-        if (L.isScheduled(h, k)) { if (L.habitStatus(h.id, k)) n++; else break; }
+        if (L.isScheduled(h, k)) { if (L.habitStatus(h.id, k)) n++; else if (!L.isResetDay(k)) break; }
         k = D.add(k, -1);
       }
       return n;
@@ -40,7 +41,7 @@
       for (let i = 0; i < days; i++) {
         const k = D.add(D.today(), -i);
         if (i === 0 && !L.habitStatus(h.id, k)) continue; // hoje ainda não terminou
-        if (L.isScheduled(h, k)) { sched++; if (L.habitStatus(h.id, k)) done++; }
+        if (L.isScheduled(h, k) && (L.habitStatus(h.id, k) || !L.isResetDay(k))) { sched++; if (L.habitStatus(h.id, k)) done++; }
       }
       return sched ? Math.round(done / sched * 100) : null;
     },

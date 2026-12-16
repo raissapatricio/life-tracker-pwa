@@ -9,7 +9,7 @@
     { path: 'carreira', label: 'Carreira', icon: 'briefcase', page: 'career' },
     { path: 'mais', label: 'Mais', icon: 'more', page: 'more' },
   ];
-  const ROUTES = { '': 'dashboard', semana: 'week', habitos: 'habits', agenda: 'agenda', saude: 'health', carreira: 'career', metas: 'goals', vision: 'vision', mais: 'more' };
+  const ROUTES = { '': 'dashboard', semana: 'week', habitos: 'habits', agenda: 'agenda', saude: 'health', carreira: 'career', metas: 'goals', mandarim: 'mandarin', conquistas: 'achievements', reset: 'reset', retrospectiva: 'retro', vision: 'vision', mais: 'more' };
   const imgCache = new Map();
 
   function parseHash() {
@@ -28,6 +28,9 @@
           <a href="#/habitos" data-path="habitos">${icon('habits')}Hábitos</a>
           ${NAV.slice(1, 4).map(n => `<a href="#/${n.path}" data-path="${n.path}">${icon(n.icon)}${n.label}</a>`).join('')}
           <a href="#/metas" data-path="metas">${icon('target')}Metas</a>
+          <a href="#/mandarim" data-path="mandarim">${icon('quote')}Mandarim</a>
+          <a href="#/conquistas" data-path="conquistas">${icon('star')}Conquistas</a>
+          <a href="#/retrospectiva" data-path="retrospectiva">${icon('clock')}Retrospectiva</a>
           <a href="#/vision" data-path="vision">${icon('vision')}Vision board</a>
           <a href="#/mais" data-path="mais">${icon('settings')}Dados e ajustes</a>
           <div class="side-foot">“Consistência não significa perfeição.”</div>
@@ -39,7 +42,7 @@
 
   function highlight(path) {
     const mobile = window.innerWidth < 900;
-    const active = mobile && ['vision', 'habitos', 'semana', 'metas'].includes(path) ? 'mais' : path;
+    const active = mobile && ['vision', 'habitos', 'semana', 'metas', 'mandarim', 'conquistas', 'reset', 'retrospectiva'].includes(path) ? 'mais' : path;
     document.querySelectorAll('[data-path]').forEach(a => {
       const on = a.dataset.path === active;
       a.classList.toggle('active', on);
@@ -64,6 +67,16 @@
     }
     highlight(path);
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+    clearTimeout(achTimer); achTimer = setTimeout(announceAchievements, 400);
+  }
+
+  // Avisa conquistas recém-desbloqueadas (sem enxurrada: no máximo duas por vez).
+  let achTimer;
+  function announceAchievements() {
+    if (!Store.state || !Store.state.onboarded) return;
+    const fresh = G.check();
+    fresh.slice(0, 2).forEach((a, i) => setTimeout(() => toast(`Conquista desbloqueada: ${a.title}`, 'ok'), i * 900));
+    if (fresh.length > 2) setTimeout(() => toast(`E mais ${fresh.length - 2}. Veja em Conquistas.`, 'ok'), 1800);
   }
 
   // ---------------- onboarding ----------------

@@ -131,12 +131,38 @@
     </section>`;
   }
 
+  // ---------- revisão semanal ----------
+  const WQ = [['good', 'O que funcionou nesta semana?'], ['hard', 'O que foi difícil?'], ['next', 'Qual é o foco da próxima semana?']];
+  function weeklyReviewModal() {
+    const k = D.monday(), rv = S().reviews.weekly[k] || {};
+    formModal({
+      title: 'Revisão da semana',
+      intro: 'Cinco minutos para olhar a semana com gentileza e ajustar a próxima.',
+      values: { energy: rv.energy ? String(rv.energy) : '', ...rv },
+      fields: [...WQ.map(([n, l]) => ({ name: n, label: l, type: 'textarea', max: 1500 })), { name: 'energy', label: 'Como foi sua energia na semana?', type: 'chips', options: [1, 2, 3, 4, 5].map(n => ({ value: String(n), label: String(n) })) }],
+      onSubmit(v) {
+        if (!WQ.some(([n]) => v[n].trim())) return 'Responda pelo menos uma pergunta.';
+        Store.update(s => { s.reviews.weekly[k] = { ...v, energy: Number(v.energy) || null, date: D.today() }; });
+        toast('Revisão guardada.', 'ok'); App.refresh();
+      },
+    });
+  }
+  function weeklyReviewCard() {
+    const rv = S().reviews.weekly[D.monday()];
+    return `<section class="card">
+      <div class="card-head"><h3>Revisão da semana</h3><button class="btn ${rv ? 'ghost' : ''} sm" data-act="weekly-review">${rv ? 'Editar' : 'Fazer'}</button></div>
+      ${rv ? WQ.map(([n, l]) => rv[n] ? `<div style="margin-bottom:8px"><div class="tiny muted" style="font-weight:600">${l}</div><div class="small">${esc(rv[n])}</div></div>` : '').join('') + (rv.energy ? `<div class="tiny muted">Energia: ${rv.energy}/5</div>` : '')
+        : '<p class="small muted">O que funcionou, o que foi difícil e qual o foco da próxima semana. Melhor no fim da semana.</p>'}
+    </section>`;
+  }
+
   function winsCard() {
     const wins = [...S().wins].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
     return `<section class="card">
       <div class="card-head"><h3>Pequenas vitórias</h3><button class="btn soft sm" data-act="add-win">${icon('star')}Registrar</button></div>
       ${wins.length ? `<div class="list">${wins.map(w => `<div class="list-item"><span style="color:var(--rose-deep);display:grid">${icon('sparkle').replace('<svg', '<svg width="18" height="18"')}</span>
         <div class="grow"><div class="title small">${esc(w.text)}</div><div class="tiny muted">${esc(D.fmt(w.date))} · ${(AREAS[w.area] || {}).label || ''}</div></div>
+        <button class="icon-btn" data-win-imp="${w.id}" aria-label="${w.important ? 'Desmarcar momento importante' : 'Marcar como momento importante'}" title="Momento importante" style="${w.important ? 'color:var(--rose-deep)' : ''}">${icon('star').replace('<svg', w.important ? '<svg fill="currentColor"' : '<svg')}</button>
         <button class="icon-btn" data-win-del="${w.id}" aria-label="Remover vitória">${icon('x')}</button></div>`).join('')}</div>`
         : empty('Sua primeira vitória te espera', 'Registre algo que você fez, por menor que pareça.')}
     </section>`;
@@ -151,15 +177,17 @@
         <div class="page-head"><div><div class="eyebrow">Semana de ${esc(D.fmt(D.monday()))}</div><h1>Minha semana</h1></div></div>
         <div class="grid g-2">
           <section class="card"><div class="card-head"><h3>Metas da semana</h3><span class="small muted">${L.weekGoals().filter(w => w.done).length}/${L.weekGoals().length}</span></div>${weekGoalsHTML()}</section>
-          ${monthCard()}${weekSummaryCard()}${areasCard()}
+          ${monthCard()}${weeklyReviewCard()}${weekSummaryCard()}${areasCard()}
           <div class="span-2" style="grid-column:1/-1">${winsCard()}</div>
         </div>`;
       root.onsubmit = weekGoalSubmit;
       root.onclick = e => {
         if (weekGoalClick(e)) return;
-        const t = e.target.closest('[data-act],[data-win-del]');
+        const t = e.target.closest('[data-act],[data-win-del],[data-win-imp]');
         if (!t) return;
         if (t.dataset.winDel) return A.deleteWin(t.dataset.winDel);
+        if (t.dataset.winImp) { Store.update(s => { const w = s.wins.find(x => x.id === t.dataset.winImp); w.important = !w.important; }); return App.refresh(); }
+        if (t.dataset.act === 'weekly-review') return weeklyReviewModal();
         const act = t.dataset.act;
         if (act === 'add-win') A.addWin();
         else if (act === 'month-focus') monthFocusModal();

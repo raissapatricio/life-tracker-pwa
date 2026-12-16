@@ -61,6 +61,18 @@
         tx: [],                 // {id, date, type: 'in'|'out', category, amount, desc}
         goals: [],              // {id, name, target, deadline, reserve, deposits: [{id, date, amount}]}
       },
+      // ---- Fase 4: desenvolvimento pessoal ----
+      mandarin: {
+        cards: [],              // {id, hanzi, pinyin, meaning, type, hsk, tags, ease, interval, reps, lapses, due, createdAt}
+        reviewLog: [],          // {date, cardId, grade}
+        sessions: [],           // {id, date, minutes, note}
+        grammar: [],            // {id, title, body, examples}
+        newPerDay: 10,
+        hskTarget: 1,
+      },
+      gamification: { unlocked: {} },   // conquistas: id -> data em que foi desbloqueada
+      reset: { days: {} },              // 'YYYY-MM-DD' -> {mood, energy, note, essentials, reflection}
+      reviews: { weekly: {}, monthly: {} },
     };
   }
 
@@ -96,7 +108,7 @@
     s.settings = Object.assign({}, base.settings, s.settings);
     s.profile = Object.assign({}, base.profile, s.profile);
     for (const q of [1, 2, 3, 4]) if (!s.quarters[q]) s.quarters[q] = {};
-    for (const k of ['food', 'water', 'body', 'activity', 'career', 'portfolio', 'finance']) s[k] = Object.assign({}, base[k], s[k]);
+    for (const k of ['food', 'water', 'body', 'activity', 'career', 'portfolio', 'finance', 'mandarin', 'gamification', 'reset', 'reviews']) s[k] = Object.assign({}, base[k], s[k]);
     s.schema = SCHEMA;
     return s;
   }

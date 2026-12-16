@@ -40,6 +40,11 @@
     let out = '';
     const away = L.daysAway();
     if (away >= 3) out += `<div class="notice"><div class="grow"><b>Que bom te ver de novo.</b> Foram ${away} dias fora, e está tudo bem. Não precisa compensar nada: escolha uma coisa pequena para hoje.</div><button class="icon-btn" data-act="dismiss-away" aria-label="Fechar aviso">${icon('x')}</button></div>`;
+    if (Pages.reset.isActive()) return out + `<a class="notice" href="#/reset" style="text-decoration:none"><div class="grow"><b>Modo leve ativo.</b> Hoje só o essencial importa.</div>${icon('chevR')}</a>`;
+    const rv = S().reviews, day = D.parse(D.today()).getDate(), ym = D.month(), pm = Pages.retro.prevMonth(ym);
+    if (day >= 28 && !rv.monthly[ym]) out += `<div class="notice"><div class="grow">O mês está acabando. Que tal fazer a retrospectiva de ${esc(D.monthName(ym).split(' ')[0].toLowerCase())}?</div><button class="btn ghost sm" data-retro="${ym}">Fazer</button></div>`;
+    else if (day <= 5 && !rv.monthly[pm] && G.activeDays().size > 7) out += `<div class="notice"><div class="grow">Como foi ${esc(D.monthName(pm).split(' ')[0].toLowerCase())}? Sua retrospectiva está esperando.</div><button class="btn ghost sm" data-retro="${pm}">Fazer</button></div>`;
+    else if ([5, 6, 0].includes(D.weekday(D.today())) && !rv.weekly[D.monday()]) out += `<div class="notice"><div class="grow">Fim de semana: 5 minutos para a revisão da semana?</div><a class="btn ghost sm" href="#/semana">Fazer</a></div>`;
     const od = L.overdueTasks();
     if (od.length) out += `<div class="notice warn"><div class="grow">${od.length} ${od.length === 1 ? 'tarefa ficou' : 'tarefas ficaram'} para trás.</div><button class="btn ghost sm" data-act="od-review">Reorganizar</button></div>`;
     return out;
@@ -63,6 +68,13 @@
     const title = isToday ? 'Hoje' : sel === D.add(today, 1) ? 'Amanhã' : sel === D.add(today, -1) ? 'Ontem' : D.cap(D.fmt(sel, { weekday: 'long', day: 'numeric' }));
 
     let html = `<div class="day-head"><h2>${esc(title)}</h2><span class="small muted">${isToday ? esc(D.fmt(sel, { day: 'numeric', month: 'long' })) : ''}</span><span class="spacer"></span>${p.total ? `<span class="small muted">${p.done}/${p.total} feitos</span>` : ''}</div>`;
+    if (isToday && Pages.reset.isActive()) {
+      html += `<div class="sec-label">Só o essencial</div>${Pages.reset.essentialsList(Pages.reset.today()) || '<p class="small muted">Hoje o essencial é se cuidar.</p>'}
+        <button class="link-btn tiny" data-act="show-all" style="margin-top:8px">${Pages.dashboard.showAll ? 'esconder o resto' : 'ver o resto do dia (sem pressão)'}</button>`;
+      if (!Pages.dashboard.showAll) return html;
+    }
+    const due = isToday ? M.queue().length : 0;
+    if (due) html += `<div class="sec-label">Estudo</div><div class="t-row"><span class="check" style="border-style:dashed;color:var(--rose-deep)">${icon('list')}</span><div class="grow"><div class="t-title">Mandarim</div><div class="t-sub">${due} ${due === 1 ? 'cartão' : 'cartões'} para revisar · uns ${Math.max(1, Math.round(due * 0.4))} min</div></div><button class="btn soft sm" data-act="mz">Revisar</button></div>`;
 
     if (events.length) {
       html += `<div class="sec-label">Agenda <span class="count">${events.length}</span></div>` + events.map(e => {
@@ -146,6 +158,8 @@
       root.innerHTML = `<div class="home">
         <div class="home-top">
           <div style="flex:1;min-width:0"><div class="eyebrow">${esc(D.fmt(D.today(), { weekday: 'short', day: 'numeric', month: 'short' }))} · ${yr}</div><h1>${greeting()}${name}</h1></div>
+          <a class="tag" href="#/conquistas" style="text-decoration:none" title="Seu nível">Nv ${G.level().n}</a>
+          <a class="icon-btn" href="#/reset" aria-label="Dia difícil? Abrir Reset Day" title="Dia difícil?">${icon('leaf')}</a>
           <button class="icon-btn" data-act="add-win" aria-label="Registrar pequena vitória" title="Registrar pequena vitória">${icon('star')}</button>
           <button class="icon-btn" data-act="theme" aria-label="${dark ? 'Usar modo claro' : 'Usar modo escuro'}" title="${dark ? 'Modo claro' : 'Modo escuro'}">${icon(dark ? 'sun' : 'moon')}</button>
         </div>
@@ -159,8 +173,10 @@
       const openEvent = id => { const e = S().events.find(x => x.id === id); if (e) A.editEvent(e, { on: sel }); };
       root.onclick = e => {
         if (Pages.week.weekGoalClick(e)) return;
-        const t = e.target.closest('[data-day],[data-habit],[data-task],[data-edit-task],[data-ev],[data-act]');
+        const t = e.target.closest('[data-day],[data-habit],[data-task],[data-edit-task],[data-ev],[data-act],[data-ess],[data-retro]');
         if (!t || t.disabled) return;
+        if (t.dataset.ess) return Pages.reset.toggleEss(t.dataset.ess);
+        if (t.dataset.retro) { Pages.retro.ym = t.dataset.retro === D.month() ? null : t.dataset.retro; Pages.retro.tab = 'mes'; location.hash = '#/retrospectiva'; return; }
         if (t.dataset.day) { Pages.dashboard.sel = t.dataset.day === D.today() ? null : t.dataset.day; return App.refresh(); }
         if (t.dataset.habit) return A.toggleHabit(t.dataset.habit, sel);
         if (t.dataset.task) return A.toggleTask(t.dataset.task);
@@ -172,7 +188,9 @@
         else if (act === 'theme') App.setTheme(dark ? 'light' : 'dark');
         else if (act === 'month-focus') Pages.week.monthFocusModal();
         else if (act === 'od-review') Pages.week.overdueModal();
-        else if (act === 'dismiss-away') { App.markOpened(); App.refresh(); }
+        else if (act === 'dismiss-away') { Store.update(s => { s.gamification.returned = true; }); App.markOpened(); App.refresh(); }
+        else if (act === 'show-all') { Pages.dashboard.showAll = !Pages.dashboard.showAll; App.refresh(); }
+        else if (act === 'mz') Pages.mandarin.startReview();
       };
       root.onkeydown = e => { const el = e.target.closest('[data-ev]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEvent(el.dataset.ev); } };
       root.onsubmit = e => {

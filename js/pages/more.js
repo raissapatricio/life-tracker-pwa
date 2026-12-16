@@ -20,6 +20,9 @@
           <a class="card" href="#/metas" style="text-decoration:none;color:inherit">
             <div class="row"><span style="color:var(--rose-deep);display:grid">${icon('target').replace('<svg', '<svg width="26" height="26"')}</span><div style="flex:1"><h3>Metas e Roadmap</h3><div class="small muted">Prioridades, etapas e planejamento por trimestre.</div></div>${icon('chevR').replace('<svg', '<svg width="20" height="20"')}</div>
           </a>
+          ${[['mandarim', 'quote', 'Mandarim', 'Cartões com repetição espaçada, tons e gramática.'], ['conquistas', 'star', 'Conquistas', `Nível ${G.level().n} · ${G.level().name}. Medalhas e consistência.`], ['reset', 'leaf', 'Reset Day', 'Para dias difíceis: só o essencial, sem cobrança.'], ['retrospectiva', 'clock', 'Retrospectiva', 'Retrospectiva do mês e o quanto você já caminhou no ano.']].map(([p, ic, t, d]) => `<a class="card" href="#/${p}" style="text-decoration:none;color:inherit">
+            <div class="row"><span style="color:var(--rose-deep);display:grid">${icon(ic).replace('<svg', '<svg width="26" height="26"')}</span><div style="flex:1"><h3>${t}</h3><div class="small muted">${d}</div></div>${icon('chevR').replace('<svg', '<svg width="20" height="20"')}</div>
+          </a>`).join('')}
           <a class="card" href="#/habitos" style="text-decoration:none;color:inherit">
             <div class="row"><span style="color:var(--rose-deep);display:grid">${icon('habits').replace('<svg', '<svg width="26" height="26"')}</span><div style="flex:1"><h3>Hábitos</h3><div class="small muted">Semana, sequências, consistência e hábitos pausados.</div></div>${icon('chevR').replace('<svg', '<svg width="20" height="20"')}</div>
           </a>
@@ -54,8 +57,8 @@
 
           <section class="card">
             <div class="card-head"><h3>Sobre o app</h3></div>
-            <p class="small muted">O ${esc(L.appName())} está sendo construído em fases. Disponível agora: Início, Minha semana, Vision board, Metas e Roadmap trimestral, Hábitos, Agenda, Saúde (alimentação, água, corpo e movimento) e Carreira (vagas, concursos, caminhos, estudos, certificações, portfólio e finanças), com modo claro e escuro.</p>
-            <p class="small muted">Próximas fases: mandarim, conquistas, Reset Day e retrospectivas; e por último o assistente de análise.</p>
+            <p class="small muted">O ${esc(L.appName())} está sendo construído em fases. Disponível agora: Início, Minha semana, Vision board, Metas e Roadmap trimestral, Hábitos, Agenda, Saúde (alimentação, água, corpo e movimento) Carreira, Mandarim, Conquistas, Reset Day e Retrospectivas, com modo claro e escuro.</p>
+            <p class="small muted">Próxima fase: um assistente que analisa seus registros e sugere ajustes.</p>
             <p class="tiny muted">Funciona offline e sem custo, sem assinaturas nem APIs pagas.</p>
           </section>
 
